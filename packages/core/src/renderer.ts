@@ -892,8 +892,10 @@ export class CliRenderer extends EventEmitter implements RenderContext {
 
   private _useConsole: boolean = true
   private sigwinchHandler: () => void = (() => {
-    const width = this.stdout.columns || 80
-    const height = this.stdout.rows || 24
+    const width = this.stdout.columns
+    const height = this.stdout.rows
+    if (!width || !height) return
+
     this.handleResize(width, height)
   }).bind(this)
   private _capabilities: TerminalCapabilities | null = null

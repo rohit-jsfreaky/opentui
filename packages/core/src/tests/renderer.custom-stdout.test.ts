@@ -1762,6 +1762,36 @@ test("suspend resolves idle waiters when a feed-idle render was scheduled", asyn
 
 // ---- Dimension fallback ----
 
+test("SIGWINCH preserves the current dimensions when stdout dimensions are unavailable", () => {
+  const clock = new ManualClock()
+  const renderer = new CliRenderer(createTestStdin(), createPlainStdout(), 120, 40, {
+    bufferedOutput: "memory",
+    clock,
+  })
+  destroyFns.push(() => renderer.destroy())
+
+  ;(renderer as any).sigwinchHandler()
+  clock.runAll()
+
+  expect(renderer.width).toBe(120)
+  expect(renderer.height).toBe(40)
+})
+
+test("SIGWINCH uses available stdout dimensions", () => {
+  const clock = new ManualClock()
+  const renderer = new CliRenderer(createTestStdin(), createCollectingStdout(120, 40), 80, 24, {
+    bufferedOutput: "memory",
+    clock,
+  })
+  destroyFns.push(() => renderer.destroy())
+
+  ;(renderer as any).sigwinchHandler()
+  clock.runAll()
+
+  expect(renderer.width).toBe(120)
+  expect(renderer.height).toBe(40)
+})
+
 test("dimensions: stdout.columns wins over config.width", async () => {
   const stdin = createTestStdin()
   const stdout = createCollectingStdout(120, 30)
